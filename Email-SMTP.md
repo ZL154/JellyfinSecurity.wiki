@@ -1,0 +1,53 @@
+# Email / SMTP
+
+Email OTP is an optional backup factor: a user who loses their authenticator can receive a single-use code by email (expires in 5 minutes). It requires SMTP credentials in **Settings → SMTP**.
+
+---
+
+## Gmail (with an app password)
+
+```
+SMTP Host:     smtp.gmail.com
+SMTP Port:     587
+Use SSL/TLS:   ✓
+SMTP Username: your-email@gmail.com
+SMTP Password: <generate at https://myaccount.google.com/apppasswords>
+From Address:  your-email@gmail.com
+From Name:     Jellyfin 2FA
+```
+
+> Gmail requires an **app password** (not your account password), which means 2FA must be enabled on the Google account first. Regular-password SMTP login is blocked by Google.
+
+---
+
+## Generic SMTP relay
+
+```
+SMTP Host:   mail.example.com
+SMTP Port:   587 (STARTTLS)  or  465 (implicit TLS)
+Use SSL/TLS: ✓
+```
+
+Port 465 uses implicit TLS (the socket is encrypted from the start); port 587 uses STARTTLS (upgrades a plaintext connection). The plugin maps the SSL/TLS option to the right socket behavior per port.
+
+---
+
+## Per-user email addresses
+
+Email OTP needs each user's email address. In **Admin → Users**, edit the email field per user.
+
+The plugin does **not** auto-pull email from Jellyfin user metadata — Jellyfin's `User` entity exposes email inconsistently across versions, so admins enter it explicitly. Alternatively, each user can set their own email on the Setup page (`/TwoFactorAuth/Setup`).
+
+---
+
+## Testing
+
+Settings → SMTP has a **Test SMTP** button. On failure, the full error goes to the server log (the UI shows a generic message so SMTP details aren't leaked to the browser) — check the Jellyfin log if the test fails.
+
+---
+
+## What email OTP is used for
+
+- A backup factor at the 2FA challenge page (alongside authenticator + recovery code).
+- An emailed 8-digit **step-up** code for [hardened self-service factor changes](Account-Protection#hardened-self-service-factor-changes) when a user has email but no TOTP/passkey.
+- Delivering codes during account recovery.
