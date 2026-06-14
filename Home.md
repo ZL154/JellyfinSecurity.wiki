@@ -10,12 +10,14 @@ Comprehensive authentication and hardening for Jellyfin: TOTP, passkeys, email O
 
 | Page | What's inside |
 |---|---|
+| **[Features](Features)** | The complete feature list — factors, OIDC, enforcement, account protection, admin tools, i18n |
 | **[Installation](Installation)** | Catalogue install, build from source, manual install, plugin paths by OS |
 | **[First-Time Setup](First-Time-Setup)** | Admin setup, enrolling in 2FA, passkeys, native apps & TVs |
 | **[OIDC / SSO](OIDC-SSO)** | Google walkthrough, other providers, role→library access, picture sync, account chooser, step-up |
 | **[Account Protection](Account-Protection)** | Account lockout, brute-force IP banning, impossible-travel, IP allowlist, empty-password gate |
 | **[Admin Guide](Admin-Guide)** | The 5 dashboard tabs, settings reference, security score, encrypted config export |
 | **[Email / SMTP](Email-SMTP)** | SMTP setup for email OTP (Gmail + generic relay) |
+| **[Architecture & Security Model](Architecture)** | Middleware pipeline, persistent state, threat model, API endpoints, limitations |
 | **[Troubleshooting](Troubleshooting)** | Locked out, SWAG/fail2ban collision, disabling the plugin, common gotchas |
 
 ---

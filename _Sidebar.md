@@ -7,10 +7,14 @@
 - [First-Time Setup](First-Time-Setup)
 
 **Features**
+- [Feature list](Features)
 - [OIDC / SSO](OIDC-SSO)
 - [Account Protection](Account-Protection)
 - [Admin Guide](Admin-Guide)
 - [Email / SMTP](Email-SMTP)
+
+**Reference**
+- [Architecture & Security](Architecture)
 
 **Help**
 - [Troubleshooting](Troubleshooting)
