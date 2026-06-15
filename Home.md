@@ -22,7 +22,7 @@ Comprehensive authentication and hardening for Jellyfin: TOTP, passkeys, email O
 
 ---
 
-## ⚡ How it works (in 30 seconds)
+## ⚡ How it works
 
 1. Each user opts into 2FA via `/TwoFactorAuth/Setup` — scans a QR code and saves recovery codes.
 2. On login, Jellyfin's `SessionStarted` event fires; the plugin checks if the user has 2FA enabled.
