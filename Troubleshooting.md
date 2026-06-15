@@ -78,8 +78,11 @@ If you pasted a broad RFC1918 range (e.g. `10.0.0.0/8`) into **Trusted Proxy CID
 
 ## OIDC sign-in bounces back to the login page
 
+> **v2.5.11:** a refused sign-in now shows a clear reason on the login page (a red toast) instead of silently bouncing — "No matching Jellyfin account…", "…isn't in a group allowed…", "requires MFA…", etc. Read the toast first; the cases below explain each.
+
 - **`redirect_uri_mismatch` at the IdP** — the registered redirect URI doesn't match the plugin's. The provider list shows the exact URL; the `<slug>` comes from the Display name. See [OIDC / SSO → step 3](OIDC-SSO#setting-up-a-google-provider-walkthrough).
-- **Signs you into the wrong / always-the-same user** — an email was configured on more than one Jellyfin user, or a stray `SsoLink` exists. v2.5.10 refuses ambiguous email matches and never auto-links admins; fix the duplicate email in the Users tab and unlink any stray link from the user's Setup page.
+- **"No matching Jellyfin account"** — no SSO link yet and the IdP email isn't on a Jellyfin user. Set the user's email in the Users tab (or let it auto-fill — see [OIDC / SSO](OIDC-SSO)), or sign in with a password once and link the provider from the Setup page.
+- **Signs you into the wrong / always-the-same user, or "email is on more than one account"** — the email is configured on more than one Jellyfin user, or a stray `SsoLink` exists. Make the email unique in the Users tab. *(v2.5.11 also ignores stale email records left by **deleted** accounts, which previously caused a phantom duplicate that blocked the surviving user.)*
 - **Private/LAN IdP rejected** — enable **Allow private / VPN / LAN endpoints** on that provider (see [OIDC / SSO](OIDC-SSO#oidc-private--vpn--lan-endpoints-v257)).
 
 ---

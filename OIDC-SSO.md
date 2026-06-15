@@ -72,6 +72,9 @@ Sign out — the login page now shows a "Sign in with Google" button. Click → 
 - **Require IdP MFA** — refuses sign-in unless the id_token's `amr` claim indicates MFA (`mfa`, `hwk`, `otp`, `sca`).
 - **Auto-create users** — creates a Jellyfin account for unmatched IdP identities. **Only enable for IdPs where you trust everyone with an account** (not public Google).
 - **Skip plugin 2FA** — default ON; the IdP already authenticated. Disable for belt-and-braces.
+- **Email claim** *(v2.5.11)* — the claim holding the user's email (default `email`); override only for IdPs that use a custom claim such as `internal_email`. Used for email-matching and the auto-fill below.
+- **Fill email from the IdP** *(v2.5.11, default on)* — on sign-in, copy the IdP email into the Jellyfin user's email field (used for email OTP and shown in the Users tab) when it isn't already set. A manually-entered email is never overwritten.
+- **Login button text + icon** *(v2.5.11)* — customise the button label and a logo (https / `data:` image URL) per provider, instead of the default "Sign in with {name}".
 - **Always show the account chooser** — adds `prompt=select_account` so the IdP shows its account picker instead of silently reusing an already-signed-in IdP account. Useful on shared machines / multi-account households.
 - **Allow private / VPN / LAN endpoints** *(Advanced, default off)* — see below.
 

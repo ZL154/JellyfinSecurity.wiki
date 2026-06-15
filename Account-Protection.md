@@ -27,6 +27,22 @@ When enabled, the plugin refuses empty/whitespace passwords for **every** sign-i
 
 ---
 
+## Disable password sign-in (#69, v2.5.11)
+
+Refuse username+password sign-in entirely so users go through your identity provider (or Quick Connect) — for OIDC-only deployments. OIDC sign-in and Quick Connect are **never** blocked, and the plugin's own `/TwoFactorAuth/Login` page always works.
+
+**Configure:** Settings → Security → **Disable password sign-in**. On the login page the username/password fields are hidden, leaving a discreet "Sign in with a password instead" link.
+
+Three independently-toggleable **escape hatches** stop a dead IdP from locking everyone out:
+
+- **Administrators can always use a password** (default on).
+- **Allow password sign-in from the LAN** (default on) — effectively "disable for remote users only".
+- **Exempt IP ranges** (CIDR) — explicit addresses that may always use a password (e.g. your home IP).
+
+> ⚠ Keep at least one escape hatch enabled. If you disable them all and your IdP becomes unreachable, use the always-available `/TwoFactorAuth/Login` page to get back in.
+
+---
+
 ## Brute-force IP banning
 
 Auto-bans source IPs that hammer the login endpoint — Fail2Ban-style, entirely in-process, no external service.

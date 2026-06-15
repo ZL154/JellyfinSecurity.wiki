@@ -21,6 +21,10 @@ Google, Microsoft/Entra, Apple, Authelia, Authentik, Keycloak, PocketID, Cloudfl
 - Optional AMR-based IdP-MFA enforcement and group allowlists.
 - **Role → library access** — map IdP groups/roles to libraries (#65).
 - **Profile-picture sync** — mirror the IdP avatar into Jellyfin (#66).
+- **Email auto-fill + configurable email claim** — populate the Jellyfin email from the IdP on sign-in (#70, v2.5.11).
+- **Custom login button** — per-provider button text + icon/logo (#69, v2.5.11).
+- **Disable password sign-in** — OIDC-only mode with admin/LAN/CIDR escape hatches (#69, v2.5.11).
+- **Clear sign-in error messages** — failed SSO explains why instead of bouncing silently (v2.5.11).
 - **Account chooser** (`prompt=select_account`), **private/LAN endpoints**, **OIDC step-up**, and **hide built-in login buttons** for OIDC-only deployments.
 - Login-page provider buttons; users self-manage linked accounts from Setup.
 
@@ -40,6 +44,7 @@ See the full [Account Protection](Account-Protection) guide.
 
 - **Account lockout** with admin-exempt option (anti-DoS).
 - **Empty-password blocking** for every sign-in.
+- **Password recovery by email** — one-time, single-use, rate-limited reset link, SMTP-gated (#71, v2.5.11).
 - **Brute-force IP banning** — Fail2Ban-style, in-process, persisted across restarts.
 - **Impossible-travel detection** — MaxMind GeoLite2-based, fires via your notification channels.
 - **Per-user IP allowlist** — pin high-value accounts to specific CIDRs.

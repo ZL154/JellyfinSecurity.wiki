@@ -51,3 +51,19 @@ Settings → SMTP has a **Test SMTP** button. On failure, the full error goes to
 - A backup factor at the 2FA challenge page (alongside authenticator + recovery code).
 - An emailed 8-digit **step-up** code for [hardened self-service factor changes](Account-Protection#hardened-self-service-factor-changes) when a user has email but no TOTP/passkey.
 - Delivering codes during account recovery.
+
+---
+
+## Password recovery by email (#71, v2.5.11)
+
+A self-service "Forgot password?" flow. When enabled (and SMTP is configured), the login page shows a **Forgot password?** link; the user enters their username or email and is sent a one-time link to set a new password.
+
+**Enable:** Settings → Security → **Allow password recovery by email**. Requires SMTP (above) **and** an email on file for the user (Users tab, or auto-filled from their IdP — see [OIDC / SSO](OIDC-SSO)).
+
+**How it's kept safe:**
+- The reset token is single-use, expires in **30 minutes**, and is stored only as a hash.
+- Requests are **rate-limited** per source IP and per identifier.
+- The response is **always generic** ("if an account exists, a link was sent"), so it can't be used to discover which accounts or emails exist.
+- The link won't appear at all unless recovery is enabled and SMTP is set.
+
+**User flow:** Forgot password? → enter username/email → open the emailed link → choose a new password → sign in. Re-using a spent link shows "invalid or expired".
