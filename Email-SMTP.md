@@ -60,6 +60,8 @@ A self-service "Forgot password?" flow. When enabled (and SMTP is configured), t
 
 **Enable:** Settings → Security → **Allow password recovery by email**. Requires SMTP (above) **and** an email on file for the user (Users tab, or auto-filled from their IdP — see [OIDC / SSO](OIDC-SSO)).
 
+**(v2.5.12) Hide Jellyfin's built-in link:** a sub-option under the setting — **"Hide Jellyfin's built-in Forgot password? link on the login page"** (default on) — removes Jellyfin's native recovery link so users see only the plugin's flow. Uncheck it to keep both.
+
 **How it's kept safe:**
 - The reset token is single-use, expires in **30 minutes**, and is stored only as a hash.
 - Requests are **rate-limited** per source IP and per identifier.

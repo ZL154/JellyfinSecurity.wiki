@@ -87,6 +87,16 @@ If you pasted a broad RFC1918 range (e.g. `10.0.0.0/8`) into **Trusted Proxy CID
 
 ---
 
+## Google sign-in fails on the Android app ("disallowed_useragent")
+
+> **v2.5.12.** Google blocks its OAuth consent screen inside an app's embedded WebView ("Use secure browsers" policy → `Error 403: disallowed_useragent`). The plugin tries to hand the sign-in off to your phone's real browser, but some app builds don't expose a working external-browser bridge, so the consent can end up loading inside the WebView.
+
+**Workaround that always works:** when you tap the SSO button in the app, a small dialog appears with **"Open sign-in in browser"** and **"Copy sign-in link."** Tap **Copy sign-in link**, paste it into **Chrome** (or your default browser), finish the sign-in there, then switch back to the Jellyfin app — it completes automatically.
+
+This only affects the *native app's* in-app browser; desktop and mobile web browsers use the normal redirect and aren't affected.
+
+---
+
 ## Sessions get 403'd after a container restart
 
 Fixed in v2.5.7 (#52) — verified-token hashes now persist to `verified_tokens.json` and are reloaded on startup. After the first successful login following an upgrade, the log shows `[2FA] Loaded N verified-token hashes from …`. If you still see it on older versions, upgrade.
