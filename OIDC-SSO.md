@@ -48,6 +48,8 @@ https://YOUR-JELLYFIN-HOSTNAME/TwoFactorAuth/Oidc/Callback/<slug>
 ### 5. Done
 Sign out — the login page now shows a "Sign in with Google" button. Click → Google consent → bridge page → signed in.
 
+> **On the native mobile app:** the consent has to open in your phone's real browser, because Google rejects its login screen inside an app WebView (`disallowed_useragent`). The app shows a dialog with **"Copy sign-in link"** as a guaranteed path if the in-app browser is blocked — see [Troubleshooting → Google sign-in fails on the Android app](Troubleshooting#google-sign-in-fails-on-the-android-app-disallowed_useragent). *(v2.5.12)*
+
 ---
 
 ## Other providers

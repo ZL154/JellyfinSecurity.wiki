@@ -36,7 +36,8 @@ Google, Microsoft/Entra, Apple, Authelia, Authentik, Keycloak, PocketID, Cloudfl
 - Per-challenge attempt limit (5 attempts before the challenge is burned).
 - Per-user lockout after N failed attempts (configurable; counts wrong passwords **and** codes).
 - LAN bypass (configurable CIDR ranges) so local devices can skip 2FA.
-- Force-2FA-for-all-users mode.
+- **Enforcement scope** — `Optional` (users opt in), `Admins Only` (only administrators must enrol; non-admins sign in untouched), or `All` (everyone). Under *Admins Only* a non-admin without 2FA passes straight through the standard login (fixed in v2.5.12 — it previously hung that session).
+- **Passwordless users** — users whose password is disabled can sign in through the 2FA login portal with a blank password (v2.5.12), matching Jellyfin's standard login page; the server still enforces the real password for users who have one.
 
 ## Account protection
 
@@ -86,6 +87,8 @@ See the full [Admin Guide](Admin-Guide).
 ## Internationalization
 
 8 first-class languages at full key parity — **en, de, es, fr, it, ja, pt, zh** — with a native-name picker, per-user preference, server-wide default, and `?lang=` override.
+
+**(v2.5.12)** Coverage now spans every surface — the **login page**, the **2FA setup page**, the **admin UI**, and the injected **"Two-Factor Auth" sidebar entry** — and the plugin **follows Jellyfin's own display language automatically** (detected from the active UI culture / browser and remembered across restarts), so non-English users see the plugin in their language without setting anything. (The pre-login screen necessarily uses the browser / server-default language, since there's no signed-in user yet.) Scripts are served on cache-immune paths so a CDN can't freeze the translations behind a `*.js` edge-cache rule.
 
 ---
 
