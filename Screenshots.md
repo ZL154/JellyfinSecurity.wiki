@@ -12,11 +12,17 @@ A live security-posture score with an actionable breakdown of every hardening fa
 
 ## Signing in
 
-The login page gains **Sign in with &lt;provider&gt;** (OIDC/SSO), **2FA**, and **passkey** buttons. The 2FA portal accepts a TOTP code or a recovery code, with an optional "trust this device" for 30 days.
+The login page gains **Sign in with &lt;provider&gt;** (OIDC/SSO), **2FA**, and **passkey** buttons. When an already-signed-in session needs to confirm 2FA, the "Verify your identity" screen offers **Authenticator**, **Recovery** (recovery code), and **Email** tabs, plus an optional "trust this device" for 30 days.
 
-| Login page | 2FA login portal |
+| Login page — SSO / 2FA / passkey | Verify your identity (mid-session 2FA) |
 | :---: | :---: |
-| [![Login page with SSO, 2FA and passkey buttons](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/02-login.png)](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/02-login.png) | [![2FA login portal](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/05-2fa-login-portal.png)](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/05-2fa-login-portal.png) |
+| [![Login page with SSO, 2FA and passkey buttons](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/02-login.png)](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/02-login.png) | [![Verify-your-identity 2FA challenge](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/12-verify-identity.png)](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/12-verify-identity.png) |
+
+There's also a full one-step login portal (username + password + code, with a recovery-code toggle):
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/05-2fa-login-portal.png" alt="2FA login portal" width="440">
+</p>
 
 ## Enrolling in 2FA
 

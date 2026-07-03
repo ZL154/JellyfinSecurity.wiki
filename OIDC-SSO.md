@@ -2,12 +2,7 @@
 
 Let users sign in with Google / Microsoft / Authelia / Authentik / Keycloak / PocketID / Cloudflare Access / any OIDC-compliant IdP instead of (or alongside) a Jellyfin password. Password-less accounts work too — SSO replaces the password.
 
-The plugin does PKCE (S256), id_token signature + issuer + audience + nonce validation, optional AMR-based IdP-MFA enforcement, and optional group allowlists.
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/07-sso.png" alt="OIDC / SSO provider configuration" width="820"><br>
-  <em>Sign-in Methods tab — add one or more OIDC providers. (More on the <a href="Screenshots">📸 Screenshots</a> page.)</em>
-</p>
+The plugin does PKCE (S256), id_token signature + issuer + audience + nonce validation, optional AMR-based IdP-MFA enforcement, and optional group allowlists. See the [📸 Screenshots](Screenshots) page for the Sign-in Methods UI.
 
 ---
 

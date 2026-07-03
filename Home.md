@@ -2,12 +2,7 @@
 
 Comprehensive authentication and hardening for Jellyfin: TOTP, passkeys, email OTP, **OIDC/SSO sign-in**, brute-force IP banning, impossible-travel detection, per-user IP allowlist, device pairing, trusted-browser cookies, and a full audit log — all from one plugin.
 
-> This wiki is the **task-oriented guide**. For the full feature list, security posture, changelog, and project info, see the [README](https://github.com/ZL154/JellyfinSecurity#readme). Per-version release notes live in [Releases](https://github.com/ZL154/JellyfinSecurity/releases).
-
-<p align="center">
-  <a href="Screenshots"><img src="https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/01-overview.png" alt="Admin security-posture dashboard" width="820"></a><br>
-  <em>Admin overview — see the <a href="Screenshots">📸 Screenshots</a> page for the full tour.</em>
-</p>
+> This wiki is the **task-oriented guide**. For the full feature list, security posture, changelog, and project info, see the [README](https://github.com/ZL154/JellyfinSecurity#readme). Per-version release notes live in [Releases](https://github.com/ZL154/JellyfinSecurity/releases). See the **[📸 Screenshots](Screenshots)** page for a visual tour of the UI.
 
 ---
 
