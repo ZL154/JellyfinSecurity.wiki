@@ -4,12 +4,18 @@ Comprehensive authentication and hardening for Jellyfin: TOTP, passkeys, email O
 
 > This wiki is the **task-oriented guide**. For the full feature list, security posture, changelog, and project info, see the [README](https://github.com/ZL154/JellyfinSecurity#readme). Per-version release notes live in [Releases](https://github.com/ZL154/JellyfinSecurity/releases).
 
+<p align="center">
+  <a href="Screenshots"><img src="https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/01-overview.png" alt="Admin security-posture dashboard" width="820"></a><br>
+  <em>Admin overview — see the <a href="Screenshots">📸 Screenshots</a> page for the full tour.</em>
+</p>
+
 ---
 
 ## 📖 Guides
 
 | Page | What's inside |
 |---|---|
+| **[📸 Screenshots](Screenshots)** | A visual tour — dashboard, login, 2FA enrollment, admin tools, and 8-language i18n |
 | **[Features](Features)** | The complete feature list — factors, OIDC, enforcement, account protection, admin tools, i18n |
 | **[Installation](Installation)** | Catalogue install, build from source, manual install, plugin paths by OS |
 | **[First-Time Setup](First-Time-Setup)** | Admin setup, enrolling in 2FA, passkeys, native apps & TVs |

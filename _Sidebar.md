@@ -2,6 +2,8 @@
 
 **[🏠 Home](Home)**
 
+**[📸 Screenshots](Screenshots)**
+
 **Getting started**
 - [Installation](Installation)
 - [First-Time Setup](First-Time-Setup)

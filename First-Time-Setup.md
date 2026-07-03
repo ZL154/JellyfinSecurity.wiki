@@ -2,6 +2,11 @@
 
 This page covers the admin's initial configuration, a user enrolling in 2FA, passkeys, and getting native apps / TVs signed in.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/04-2fa-qr.png" alt="Scan-the-QR TOTP enrollment" width="720"><br>
+  <em>Enrolling in 2FA — scan the QR with any authenticator app. (More on the <a href="Screenshots">📸 Screenshots</a> page.)</em>
+</p>
+
 ---
 
 ## As an admin

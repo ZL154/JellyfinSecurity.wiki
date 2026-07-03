@@ -2,6 +2,12 @@
 
 The admin dashboard lives at **Dashboard → Plugins → Jellyfin Security**. It has five tabs plus an overview, a settings reference, the security score, and encrypted config export.
 
+| Overview / security posture | Login audit log |
+| :---: | :---: |
+| [![Admin overview](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/01-overview.png)](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/01-overview.png) | [![Login audit log](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/08-audit.png)](https://raw.githubusercontent.com/ZL154/JellyfinSecurity/main/assets/screenshots/08-audit.png) |
+
+> See the [📸 Screenshots](Screenshots) page for the full UI tour.
+
 ---
 
 ## Dashboard tabs
