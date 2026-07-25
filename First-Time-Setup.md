@@ -41,7 +41,7 @@ Without this, rate limiting collapses to a single bucket because every request a
 ### Signing in with 2FA on the web
 
 1. Sign in at `/web` with username + password as usual.
-2. You're redirected to the 2FA challenge page.
+2. You're redirected to the 2FA challenge page, which shows **Signing in as _username_**.
 3. Enter the 6-digit code from your authenticator.
 4. Done — this browser is trusted for 30 days (cookie bound to your device).
 
@@ -56,6 +56,8 @@ Passkeys replace the 6-digit code with a biometric or hardware tap. They're phis
 > - **Allowed origins** — one per line, full origin incl. scheme/port: `https://jellyfin.example.com` (add every URL users actually hit).
 >
 > Skip this and browsers refuse to register/use passkeys (Safari is strictest).
+
+New registrations request **ES256**, the WebAuthn-required portable algorithm. This avoids the Ed25519/libsodium dependency that caused registration failures on some Linux, ARM, Windows, iOS, and password-manager combinations. Existing valid passkeys continue to work.
 
 **Desktop:** Setup → **Passkeys** card → (optional label) → **Add a passkey** → confirm with Windows Hello / Touch ID / YubiKey.
 
@@ -76,7 +78,9 @@ Passkeys replace the 6-digit code with a biometric or hardware tap. They're phis
 
 ## Native apps / TVs (Swiftfin, Findroid, Jellyfin for Tizen, Android TV…)
 
-Native apps don't know the 2FA flow, so the plugin uses **device pairing**:
+The official Jellyfin Android app and compatible web-shell clients can use the injected 2FA/SSO hand-off. If the buttons are missing after an upgrade, follow the [mobile cache steps](Troubleshooting#2fa--sso-buttons-or-the-security-sidebar-are-missing-on-android-or-mobile-web).
+
+TVs and native clients that cannot display the browser challenge use **device pairing**:
 
 1. Open the native app and sign in with username + password.
 2. The app shows "Invalid" or fails to load — **that's expected**; the server recorded a *pending pairing*.

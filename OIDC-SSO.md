@@ -11,11 +11,13 @@ The plugin does PKCE (S256), id_token signature + issuer + audience + nonce vali
 When someone signs in via OIDC, the plugin resolves them in this order:
 
 1. **Existing SSO link** on a Jellyfin user (matched by the IdP's stable `sub`) → signs in.
-2. **Email** returned by the IdP matches a per-user email configured in the plugin → signs in and links for next time.
+2. A **verified email** returned by the IdP matches a per-user email configured in the plugin → signs in and links for next time.
    - Refused if the email matches **more than one** Jellyfin user (ambiguous).
    - An **administrator** is never resolved or auto-linked by email — admins must link OIDC explicitly from their Setup page (matched by the immutable `sub`).
-3. **Auto-create** is enabled + nothing matched → a new Jellyfin account is created.
-4. Nothing matched + auto-create off → sign-in refused with "No Jellyfin user matched".
+3. If **Link existing users by matching username** or the broader **Auto-create users** permission is enabled, an exact username match may link one non-admin Jellyfin user.
+   - Off by default. Ambiguous matches, a different subject already linked to the user, or the same subject linked elsewhere are refused.
+4. **Auto-create** is enabled + nothing matched → a new Jellyfin account is created.
+5. Nothing matched + auto-create off → sign-in refused with "No Jellyfin user matched".
 
 ---
 
@@ -60,7 +62,7 @@ Sign out — the login page now shows a "Sign in with Google" button. Click → 
 | Microsoft / Entra | ✅ | Replace `common` in the discovery URL with your tenant ID for single-tenant apps |
 | Apple | ✅ | Returns email only on first sign-in; no `email_verified` claim |
 | Authelia | — | Paste `https://authelia.domain/.well-known/openid-configuration` |
-| Authentik | — | Copy the discovery URL from the provider details in Authentik admin |
+| Authentik | — | Copy the discovery URL from the provider details in Authentik admin; see [expired or incompatible signing certificates](Troubleshooting#authentik-oidc-fails-with-an-expired-or-incompatible-signing-certificate) |
 | Keycloak | — | `https://keycloak.domain/realms/<realm>/.well-known/openid-configuration` |
 | PocketID | — | `https://pocketid.domain/.well-known/openid-configuration` |
 | Cloudflare Access | — | discovery URL ends `/cdn-cgi/access/sso/oidc/<app-id>/.well-known/openid-configuration` |
@@ -73,11 +75,14 @@ Sign out — the login page now shows a "Sign in with Google" button. Click → 
 - **Allowed groups** — sign-in refused unless the IdP's `groups`/`roles` claim contains at least one of these.
 - **Require IdP MFA** — refuses sign-in unless the id_token's `amr` claim indicates MFA (`mfa`, `hwk`, `otp`, `sca`).
 - **Auto-create users** — creates a Jellyfin account for unmatched IdP identities. **Only enable for IdPs where you trust everyone with an account** (not public Google).
+- **Link existing users by matching username** *(v2.5.20, default off)* — after stable-subject and verified-email matching, allow an exact username match for one non-admin user without enabling account creation. The broader **Auto-create users** permission also allows this pre-existing-user match for upgrade compatibility. Ambiguous and conflicting matches are refused.
 - **Skip plugin 2FA** — default ON; the IdP already authenticated. Disable for belt-and-braces.
 - **Email claim** *(v2.5.11)* — the claim holding the user's email (default `email`); override only for IdPs that use a custom claim such as `internal_email`. Used for email-matching and the auto-fill below.
 - **Fill email from the IdP** *(v2.5.11, default on)* — on sign-in, copy the IdP email into the Jellyfin user's email field (used for email OTP and shown in the Users tab) when it isn't already set. A manually-entered email is never overwritten.
 - **Login button text + icon** *(v2.5.11)* — customise the button label and a logo (https / `data:` image URL) per provider, instead of the default "Sign in with {name}".
 - **Always show the account chooser** — adds `prompt=select_account` so the IdP shows its account picker instead of silently reusing an already-signed-in IdP account. Useful on shared machines / multi-account households.
+- **Don't force re-authentication (`prompt=login`)** *(v2.5.19, default off)* — compatibility switch for IdPs such as Authentik that reject `prompt=login`. Leave it off unless needed because fresh re-authentication protects account-link, step-up, and onboarding validation flows.
+- **Force password setup on first sign-in** — for auto-created users, require a local Jellyfin password before continuing. The page names the account, enforces the configured minimum length and optional uppercase/lowercase/digit/symbol rules, revalidates the live IdP session, and requires a short-lived single-use proof. **Cancel and sign out** revokes the temporary Jellyfin session; an unfinished newly-created account is removed, while an existing account is never deleted.
 - **Allow private / VPN / LAN endpoints** *(Advanced, default off)* — see below.
 
 ---

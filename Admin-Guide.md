@@ -1,6 +1,6 @@
 # Admin Guide
 
-The admin dashboard lives at **Dashboard → Plugins → Jellyfin Security**. It has five tabs plus an overview, a settings reference, the security score, and encrypted config export. See the [📸 Screenshots](Screenshots) page for the full UI tour.
+The admin dashboard lives at **Dashboard → Plugins → Jellyfin Security**. Its translated navigation entry is available in desktop and mobile layouts and updates when Jellyfin's active language changes. It has five tabs plus an overview, a settings reference, the security score, and encrypted config export. See the [📸 Screenshots](Screenshots) page for the full UI tour.
 
 ---
 
@@ -18,7 +18,7 @@ Every trusted device across all users with last-used time and expiry. Revoke any
 Pending TV/native pairing requests — Approve / Deny / QR per request.
 
 ### Audit Log
-Paginated, filterable login-attempt history: successes, failures, lockouts, bypasses, challenge issuances. Backed by a hash chain so silent tampering with `audit.json` is detectable.
+Paginated, filterable login-attempt history: successes, failures, lockouts, bypasses, challenge issuances. Choose **Newest first** or **Oldest first**; the selection remains active while navigating the dashboard. Backed by a hash chain so silent tampering with `audit.json` is detectable.
 
 ### IP Bans
 Active brute-force bans with expiry; unban or manually add. See [Account Protection](Account-Protection#brute-force-ip-banning).
@@ -33,6 +33,7 @@ OIDC/SSO providers. See [OIDC / SSO](OIDC-SSO).
 - **General** — plugin toggle, force 2FA for all users, email OTP toggle.
 - **LAN Bypass** — CIDR ranges, Trust X-Forwarded-For, Trusted Proxy CIDRs.
 - **Security** — failed-attempt threshold, lockout duration, audit-log size, exempt-admin-from-lockout, block-empty-password.
+- **OIDC onboarding password policy** — minimum length plus optional uppercase, lowercase, number, and symbol requirements.
 - **SMTP** — host, port, SSL, credentials, from-address (required for email OTP). See [Email / SMTP](Email-SMTP).
 - **Push Notifications** — ntfy URL/topic, Gotify URL/token, admin email addresses.
 - **Brute-Force / Impossible-Travel** — see [Account Protection](Account-Protection).
@@ -55,6 +56,8 @@ OIDC/SSO providers. See [OIDC / SSO](OIDC-SSO).
 ## Security score (12 factors)
 
 Raw 130 points, normalized to a 100 ceiling.
+
+Since v2.5.20, posture checks initialise independently on Jellyfin 10.11.11. A failed or unavailable diagnostic is reported for that factor without leaving the score on **Computing...**, and tab navigation remains usable.
 
 | Factor | Points | Checks |
 |---|---:|---|
@@ -88,6 +91,6 @@ Back up or migrate plugin config (settings, OIDC providers, trusted CIDRs, brute
 
 ## Internationalization
 
-Ships with 8 languages at full key parity: **en, de, es, fr, it, ja, pt, zh**. The picker shows each language in its own script. Active language resolves in order: URL `?lang=` → per-user preference → `localStorage` → server-wide **DefaultLanguage** (Settings → Hardening) → English.
+Ships with 8 languages and 847 keys at full parity: **en, de, es, fr, it, ja, pt, zh**. The picker shows each language in its own script. Resolution order is URL `?lang=` → signed-in user preference → remembered browser preference → specific non-English server default → Jellyfin/browser language → server default/English.
 
 **Add a language:** copy `translations/en.json` → translate → drop in `translations/<locale>.json`. The picker auto-discovers it. PRs welcome.

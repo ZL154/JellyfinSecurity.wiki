@@ -7,11 +7,12 @@ A complete authentication + hardening layer for Jellyfin in a single plugin — 
 ## Authentication factors
 
 - **TOTP** (RFC 6238) — works with Google Authenticator, Authy, 1Password, Microsoft Authenticator, Bitwarden, etc.
-- **Passkeys / WebAuthn** — Face ID, Touch ID, Windows Hello, YubiKey or any FIDO2 authenticator. Phishing-resistant (bound to your domain). Replaces the code step, not the password.
-- **Recovery codes** — 10 single-use codes at enrollment, stored as PBKDF2-SHA256 hashes, shown once, downloadable as PDF.
+- **Passkeys / WebAuthn** — Face ID, Touch ID, Windows Hello, YubiKey or any FIDO2 authenticator. Phishing-resistant (bound to your domain). New registrations request portable ES256 credentials. Replaces the code step, not the password.
+- **Recovery codes** — 10 single-use codes at enrollment, stored as per-code-salted PBKDF2-HMAC-SHA256 hashes (600,000 iterations), shown once, downloadable as PDF.
 - **Email OTP** — configurable SMTP fallback; codes expire in 5 minutes, single-use. See [Email / SMTP](Email-SMTP).
 - **App passwords** — revocable long random passwords for native apps (stored as PBKDF2-SHA256 hashes).
 - **Per-device trust** — signed HTTP-only cookie (HMAC-SHA256, 30-day expiry, `SameSite=Strict`).
+- **Account-aware challenges** — the verification screen names the Jellyfin account before accepting TOTP, recovery, email, or passkey proof.
 
 ## OIDC / SSO sign-in
 
@@ -25,6 +26,8 @@ Google, Microsoft/Entra, Apple, Authelia, Authentik, Keycloak, PocketID, Cloudfl
 - **Custom login button** — per-provider button text + icon/logo (#69, v2.5.11).
 - **Disable password sign-in** — OIDC-only mode with admin/LAN/CIDR escape hatches (#69, v2.5.11).
 - **Clear sign-in error messages** — failed SSO explains why instead of bouncing silently (v2.5.11).
+- **Conflict-safe account matching** — stable-subject links first, verified-email matching for non-admins, and optional exact-username matching. Ambiguous or conflicting identities are refused (v2.5.20).
+- **Hardened password onboarding** — names the account, enforces the configured symbol policy, revalidates the IdP session, and uses a short-lived single-use proof; cancelling revokes the temporary server session (v2.5.20).
 - **Account chooser** (`prompt=select_account`), **private/LAN endpoints**, **OIDC step-up**, and **hide built-in login buttons** for OIDC-only deployments.
 - Login-page provider buttons; users self-manage linked accounts from Setup.
 
@@ -72,6 +75,7 @@ See [Architecture](Architecture) for the threat model and middleware breakdown.
 - **Device pairing** — passwordless users approve native clients (Swiftfin, Findroid, Tizen, Android TV) from Setup.
 - **Quick Connect pass-through** — a 2FA-verified user approving a Quick Connect code passes verification to the new device.
 - **Active sessions view** — users see and sign out their own sessions.
+- **Official Android hand-off** — Base URL-aware injected controls complete the 2FA/SSO flow and return to the app. Clients without a browser flow use pairing or app passwords.
 
 ## Admin tools
 
@@ -79,14 +83,17 @@ See the full [Admin Guide](Admin-Guide).
 
 - Users / Trusted Devices / Pairings / Audit Log / IP Bans / Sign-in Methods tabs.
 - **12-factor security score** (raw 130 pts, normalized to 100).
+- **Independent posture diagnostics** — one unavailable check cannot leave the score on **Computing...** or disable dashboard navigation.
 - **Auth-activity overview** — stacked-area chart with 1w/1m/1y ranges.
 - **Encrypted configuration export/import** — AES-256-GCM, PBKDF2-SHA256 (600k iter) envelopes.
 - **Audit-chain rebuild**, bulk user actions, per-user GDPR export, diagnostics checklist.
+- **Sortable audit log** and reliable desktop/mobile dashboard navigation with a live translated label.
 - **Webhook events** + ntfy / Gotify push notifications.
+- **Notification deduplication** prevents repeated native session events or changing forwarded addresses from producing an alert storm.
 
 ## Internationalization
 
-8 first-class languages at full key parity — **en, de, es, fr, it, ja, pt, zh** — with a native-name picker, per-user preference, server-wide default, and `?lang=` override.
+8 first-class languages with 847 keys at full parity — **en, de, es, fr, it, ja, pt, zh** — with a native-name picker, per-user preference, server-wide default, and `?lang=` override.
 
 **(v2.5.12)** Coverage now spans every surface — the **login page**, the **2FA setup page**, the **admin UI**, and the injected **"Two-Factor Auth" sidebar entry** — and the plugin **follows Jellyfin's own display language automatically** (detected from the active UI culture / browser and remembered across restarts), so non-English users see the plugin in their language without setting anything. (The pre-login screen necessarily uses the browser / server-default language, since there's no signed-in user yet.) Scripts are served on cache-immune paths so a CDN can't freeze the translations behind a `*.js` edge-cache rule.
 

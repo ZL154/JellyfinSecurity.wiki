@@ -97,6 +97,37 @@ This only affects the *native app's* in-app browser; desktop and mobile web brow
 
 ---
 
+## 2FA / SSO buttons or the Security sidebar are missing on Android or mobile web
+
+The Android app and mobile browsers can retain Jellyfin's web shell from before the plugin was installed or upgraded. The plugin now prevents its patched `index.html` from being cached, but an older shell already stored on a device may still need one manual refresh:
+
+1. **Official Android app:** force-stop Jellyfin, then clear the app's **cache** (not its storage/data) and reopen it.
+2. **Mobile browser:** close every Jellyfin tab, reopen the exact Jellyfin URL, and perform a hard reload. A private/incognito tab is a quick way to confirm whether local cache is involved.
+3. If Jellyfin uses a Base URL such as `/jellyfin`, open that full URL, for example `https://media.example.com/jellyfin`.
+4. Open `<your Jellyfin URL>/TwoFactorAuth/inject` in the same browser. It should return JavaScript, not a 404 or proxy error.
+5. If you use nginx, Cloudflare, or another reverse proxy, do not cache `/web/index.html`, `/web/`, or `/TwoFactorAuth/*`.
+
+After one successful refresh, the login buttons and **Two-Factor Auth** dashboard entry should appear normally. Clearing the full app storage is not normally required and will sign the device out.
+
+---
+
+## Authentik OIDC fails with an expired or incompatible signing certificate
+
+**Symptoms:** Jellyfin logs `IDX10249`, `SecurityTokenInvalidSigningKeyException`, or says the X.509 signing certificate has expired. After replacing the expired certificate, sign-in may still return a generic 500 if the replacement key uses an unsupported signing algorithm.
+
+The token's `iat`/`exp` timestamps and the signing certificate's validity are separate checks. A current token can still be signed by an expired certificate, and the plugin correctly refuses it.
+
+**Fix in Authentik:**
+
+1. Open **System → Certificates** and inspect the certificate selected by the Jellyfin OAuth2/OIDC provider.
+2. Replace or rotate an expired signing certificate/key pair. Authentik's generated self-signed certificates expire after one year by default.
+3. In the provider, select the valid signing key. RSA is the simplest compatibility choice; the plugin also accepts the standard ECDSA and RSA-PSS SHA-256/384/512 OIDC algorithms.
+4. Confirm the provider's JWKS endpoint publishes the replacement public key, then retry sign-in.
+
+Do not disable signature or certificate validation. See Authentik's [certificate management](https://docs.goauthentik.io/sys-mgmt/certificates/) and [OAuth2/OIDC provider](https://docs.goauthentik.io/add-secure-apps/providers/oauth2/) documentation.
+
+---
+
 ## Sessions get 403'd after a container restart
 
 Fixed in v2.5.7 (#52) — verified-token hashes now persist to `verified_tokens.json` and are reloaded on startup. After the first successful login following an upgrade, the log shows `[2FA] Loaded N verified-token hashes from …`. If you still see it on older versions, upgrade.

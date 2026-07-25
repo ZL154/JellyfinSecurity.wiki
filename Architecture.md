@@ -20,13 +20,13 @@ A "Sign in with 2FA" button is injected into Jellyfin's standard login page so e
 
 The plugin runs **five ASP.NET Core middleware** components plus an `ISessionManager.SessionStarted` handler:
 
-1. **`IndexHtmlInjectionMiddleware`** — injects the login-button script into Jellyfin's `index.html`.
+1. **`IndexHtmlInjectionMiddleware`** — injects the Base URL-aware login/dashboard script into Jellyfin's `index.html`, prevents stale web-shell caching, and restores controls after single-page navigation.
 2. **`TrustCookieMiddleware`** — validates the `__2fa_trust` cookie on auth requests; marks the user pre-verified for the upcoming session.
 3. **`TwoFactorEnforcementMiddleware`** — inspects responses from auth endpoints (catches the auth response shape regardless of route).
 4. **`RequestBlockerMiddleware`** — returns 401 for API requests from authenticated users who haven't completed 2FA.
 5. **`LockoutMessageMiddleware`** — intercepts `POST /Users/AuthenticateByName` for all users; enforces lockout + empty-password gating and records/clears failed attempts.
 
-Plus **`AuthenticationEventHandler`** (hosted service) subscribing to `SessionStarted`.
+Plus **`AuthenticationEventHandler`** (hosted service) subscribing to `SessionStarted`. Repeated native-client events for the same logical user/device are deduplicated before notifications are sent.
 
 > **Why middleware?** Jellyfin only invokes the plugin's `IAuthenticationProvider` for users whose `AuthenticationProviderId` is the plugin (OIDC-linked + passkey users). Normal password users go through Jellyfin's `DefaultAuthenticationProvider`, so universal enforcement (lockout, empty-password) lives in middleware that runs for **everyone**.
 
@@ -38,7 +38,7 @@ Stored under `<config>/plugins/configurations/TwoFactorAuth/`:
 
 | File | Contents |
 |---|---|
-| `users/{userId}.json` | Per-user TOTP secret (AES-GCM encrypted), recovery codes (PBKDF2-SHA256 hashed), trusted devices, lockout state, email |
+| `users/{userId}.json` | Per-user TOTP secret (AES-GCM encrypted), recovery codes (per-code-salted PBKDF2-HMAC-SHA256, 600,000 iterations), trusted devices, lockout state, email |
 | `secret.key` | 32-byte AES-GCM key for TOTP secret encryption |
 | `cookie.key` | 32-byte HMAC-SHA256 key for trust-cookie signing |
 | `audit.json` | Login-attempt log (hash-chained) |
@@ -62,6 +62,9 @@ All writes use **atomic write-then-rename** so a crash mid-write can't corrupt s
 | TOTP secret theft from disk | AES-GCM encrypted with a persistent 32-byte key |
 | Replay attacks on TOTP | Used time-steps tracked per user |
 | Timing attacks | `CryptographicOperations.FixedTimeEquals` on all secret comparisons |
+| OIDC account-link confusion | Stable-subject links take precedence; implicit email/username matching is non-admin only, opt-in where applicable, and refuses ambiguous or conflicting identities |
+| Stale OIDC onboarding page/session theft | Live IdP revalidation plus a short-lived single-use proof is required before setting the password; cancel revokes the temporary server session |
+| Expired or unapproved OIDC signing key | Standard issuer/audience/nonce/certificate validation plus an explicit RSA/ECDSA/RSA-PSS algorithm allowlist |
 | SSRF via OIDC / webhook / picture URLs | Egress guard refusing RFC1918 / loopback / link-local (incl. cloud metadata) unless explicitly allowed per-provider |
 | Service integrations breaking | Standard Jellyfin API keys bypass user auth — Sonarr/Radarr unaffected |
 | Audit-log tampering | Hash chain; the Diagnostics tab verifies it on demand |
@@ -99,7 +102,7 @@ See the source for the complete list (OIDC, passkeys, IP bans, config export, et
 
 ## Limitations
 
-- **Native mobile apps** can't run a browser 2FA flow — use [device pairing](First-Time-Setup#native-apps--tvs-swiftfin-findroid-jellyfin-for-tizen-android-tv) or app passwords.
+- **Native clients without a browser challenge** — the official Android web shell can complete the injected 2FA/SSO hand-off, but clients such as Swiftfin, Findroid, and many TV apps do not expose that flow. Use [device pairing](First-Time-Setup#native-apps--tvs-swiftfin-findroid-jellyfin-for-tizen-android-tv) or app passwords.
 - **Passkeys are browser-only** (WebAuthn has no native-app hook).
 - **Quick Connect** sessions are still subject to 2FA enforcement until the user completes the flow.
 - **Email OTP requires admin-set per-user email** — Jellyfin's `User` entity exposes email inconsistently across versions.

@@ -37,17 +37,9 @@ chmod +x build.sh && ./build.sh --install
 
 ## Manual install
 
-Copy these files into the plugin directory:
+Download the release ZIP and extract the complete `TwoFactorAuth/` directory into the plugin directory. Keep every bundled DLL, `meta.json`, `logo.png`, and the `runtimes/` directory together. Do not cherry-pick only the main plugin DLL: OIDC, passkeys, GeoIP, recovery-code PDFs, and multi-architecture native support require the packaged dependencies.
 
-```
-TwoFactorAuth/
-├── meta.json
-├── Jellyfin.Plugin.TwoFactorAuth.dll
-├── Otp.NET.dll
-└── QRCoder.dll
-```
-
-> If you use OIDC, email OTP, passkeys, or PDF recovery codes, prefer the catalogue install or the fat build — those features pull in additional bundled dependencies (IdentityModel, Fido2NetLib, MaxMind.Db, QuestPDF + native libs) that the 4-file manual copy does not include.
+Release builds validate the plugin version, Jellyfin metadata, required assemblies, case-sensitive file names, and artwork before the ZIP is produced.
 
 **Plugin directory by OS:**
 

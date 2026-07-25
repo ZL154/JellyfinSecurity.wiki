@@ -19,7 +19,7 @@ Comprehensive authentication and hardening for Jellyfin: TOTP, passkeys, email O
 | **[Admin Guide](Admin-Guide)** | The 5 dashboard tabs, settings reference, security score, encrypted config export |
 | **[Email / SMTP](Email-SMTP)** | SMTP setup for email OTP (Gmail + generic relay) |
 | **[Architecture & Security Model](Architecture)** | Middleware pipeline, persistent state, threat model, API endpoints, limitations |
-| **[Troubleshooting](Troubleshooting)** | Locked out, SWAG/fail2ban collision, disabling the plugin, common gotchas |
+| **[Troubleshooting](Troubleshooting)** | Locked out, mobile cache/sidebar repair, Authentik signing certificates, SWAG/fail2ban, disabling the plugin |
 
 ---
 
@@ -36,8 +36,10 @@ Comprehensive authentication and hardening for Jellyfin: TOTP, passkeys, email O
 ## 🆘 Quick links
 
 - **Locked out?** → [Troubleshooting → Recovery](Troubleshooting#-recovery--locked-out)
-- **Behind a reverse proxy?** → [First-Time Setup → Reverse proxy](First-Time-Setup#behind-a-reverse-proxy) and [Troubleshooting → SWAG/fail2ban](Troubleshooting#behind-swag--fail2ban)
+- **Behind a reverse proxy?** → [First-Time Setup → Reverse proxy](First-Time-Setup#behind-a-reverse-proxy) and [Troubleshooting → SWAG/fail2ban](Troubleshooting#behind-swag--fail2ban-other-services-go-offline-after-a-2fa-login)
 - **Setting up Google sign-in?** → [OIDC / SSO → Google walkthrough](OIDC-SSO#setting-up-a-google-provider-walkthrough)
+- **Missing controls on Android/mobile?** → [Troubleshooting → refresh the cached web shell](Troubleshooting#2fa--sso-buttons-or-the-security-sidebar-are-missing-on-android-or-mobile-web)
+- **Authentik signing-key error?** → [Troubleshooting → certificate and algorithm checks](Troubleshooting#authentik-oidc-fails-with-an-expired-or-incompatible-signing-certificate)
 - **Report a security issue** → [SECURITY.md](https://github.com/ZL154/JellyfinSecurity/blob/main/SECURITY.md)
 
 ---
