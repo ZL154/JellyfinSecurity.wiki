@@ -62,7 +62,7 @@ Sign out — the login page now shows a "Sign in with Google" button. Click → 
 | Microsoft / Entra | ✅ | Replace `common` in the discovery URL with your tenant ID for single-tenant apps |
 | Apple | ✅ | Returns email only on first sign-in; no `email_verified` claim |
 | Authelia | — | Paste `https://authelia.domain/.well-known/openid-configuration` |
-| Authentik | — | Copy the discovery URL from the provider details in Authentik admin; see [expired or incompatible signing certificates](Troubleshooting#authentik-oidc-fails-with-an-expired-or-incompatible-signing-certificate) |
+| Authentik | — | Copy the discovery URL from the provider details in Authentik admin; see [SSO verification failures & expired signing certificates](Troubleshooting#sso-sign-in-fails-with-sign-in-token-could-not-be-verified) |
 | Keycloak | — | `https://keycloak.domain/realms/<realm>/.well-known/openid-configuration` |
 | PocketID | — | `https://pocketid.domain/.well-known/openid-configuration` |
 | Cloudflare Access | — | discovery URL ends `/cdn-cgi/access/sso/oidc/<app-id>/.well-known/openid-configuration` |
