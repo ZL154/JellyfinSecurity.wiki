@@ -18,7 +18,9 @@ After N failed attempts, an account is temporarily locked.
 
 ## Empty-password blocking
 
-When enabled, the plugin refuses empty/whitespace passwords for **every** sign-in (not just OIDC/passkey users).
+When enabled, the plugin refuses empty/whitespace passwords for **every** sign-in (not just OIDC/passkey users), on **both** of Jellyfin's password endpoints — `POST /Users/AuthenticateByName` and the deprecated `POST /Users/{userId}/Authenticate`.
+
+> **Fixed in v2.5.22:** before that release the deprecated endpoint was not covered, so a password-less account could still be signed into with a blank password through it even with this toggle on.
 
 - **Toggle:** Settings → Security → **Block sign-in with an empty password** (admin-UI toggle since v2.5.10; previously config-file-only).
 - Protects pre-existing password-less accounts, and closes the auto-created-OIDC-user empty-password path (#68).
@@ -30,6 +32,17 @@ When enabled, the plugin refuses empty/whitespace passwords for **every** sign-i
 ## Disable password sign-in (#69, v2.5.11)
 
 Refuse username+password sign-in entirely so users go through your identity provider (or Quick Connect) — for OIDC-only deployments. OIDC sign-in and Quick Connect are **never** blocked, and the plugin's own `/TwoFactorAuth/Login` page always works.
+
+> ### ⚠ Security fix in v2.5.22 — update if you rely on this switch
+>
+> Between **v2.5.11 and v2.5.21** this control did not fully hold. Two independent ways password sign-in still succeeded with the switch on and every escape hatch off:
+>
+> 1. **Only one of Jellyfin's two password endpoints was gated.** Jellyfin still routes the deprecated `POST /Users/{userId}/Authenticate?pw=…`, which carries no authorization requirement and is hidden from the API documentation. The plugin never matched that path, so the gate never ran for it. The user id it needs is not a secret — `GET /Users/Public` returns ids and names to anonymous callers. That endpoint **also** bypassed empty-password blocking and per-account lockout (including the failed-attempt counter), which left it an unthrottled, unaudited password-guessing path.
+> 2. **The OIDC waiver was a string-prefix test.** Any password merely *starting with* the internal bridge-token prefix skipped the gate, so a user could opt themselves out of the server-wide policy by choosing such a password — with nothing in the UI or the logs to indicate it. (This affected accounts on Jellyfin's default password provider; SSO and passkey accounts were already refused by the plugin's own authentication provider.)
+>
+> Both are fixed in **v2.5.22**. The gate now matches both endpoints — reading the password from the query string and the account from the route id where required — and the OIDC waiver is a real lookup against the live token store. Quick Connect stays exempt by design, and the escape hatches below behave identically on both endpoints.
+>
+> This was a security-control bypass, not an authentication bypass: valid credentials were still required. What failed was the mitigation the switch exists to provide, namely that a leaked or weak password stops being sufficient. Reported privately by **@camarigor**.
 
 **Configure:** Settings → Security → **Disable password sign-in**. On the login page the username/password fields are hidden, leaving a discreet "Sign in with a password instead" link.
 

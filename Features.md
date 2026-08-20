@@ -24,7 +24,8 @@ Google, Microsoft/Entra, Apple, Authelia, Authentik, Keycloak, PocketID, Cloudfl
 - **Profile-picture sync** — mirror the IdP avatar into Jellyfin (#66).
 - **Email auto-fill + configurable email claim** — populate the Jellyfin email from the IdP on sign-in (#70, v2.5.11).
 - **Custom login button** — per-provider button text + icon/logo (#69, v2.5.11).
-- **Disable password sign-in** — OIDC-only mode with admin/LAN/CIDR escape hatches (#69, v2.5.11).
+- **Disable password sign-in** — OIDC-only mode with admin/LAN/CIDR escape hatches (#69, v2.5.11). Covers **both** of Jellyfin's password endpoints as of v2.5.22 — see [Account Protection](Account-Protection#disable-password-sign-in-69-v2511) for the security note.
+- **RP-initiated logout** — opt-in per provider; ends the IdP session on sign-out so "Sign in with …" prompts again. Requires the provider to publish an `end_session_endpoint`; Google does not (#170, v2.5.22).
 - **Clear sign-in error messages** — failed SSO explains why instead of bouncing silently (v2.5.11).
 - **Conflict-safe account matching** — stable-subject links first, verified-email matching for non-admins, and optional exact-username matching. Ambiguous or conflicting identities are refused (v2.5.20).
 - **Hardened password onboarding** — names the account, enforces the configured symbol policy, revalidates the IdP session, and uses a short-lived single-use proof; cancelling revokes the temporary server session (v2.5.20).
@@ -47,7 +48,7 @@ Google, Microsoft/Entra, Apple, Authelia, Authentik, Keycloak, PocketID, Cloudfl
 See the full [Account Protection](Account-Protection) guide.
 
 - **Account lockout** with admin-exempt option (anti-DoS).
-- **Empty-password blocking** for every sign-in.
+- **Empty-password blocking** for every sign-in, on both password endpoints (v2.5.22).
 - **Password recovery by email** — one-time, single-use, rate-limited reset link, SMTP-gated (#71, v2.5.11).
 - **Brute-force IP banning** — Fail2Ban-style, in-process, persisted across restarts.
 - **Impossible-travel detection** — MaxMind GeoLite2-based, fires via your notification channels.

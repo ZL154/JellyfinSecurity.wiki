@@ -87,6 +87,23 @@ Sign out — the login page now shows a "Sign in with Google" button. Click → 
 
 ---
 
+## RP-initiated logout — sign out at the provider too (#170, v2.5.22)
+
+By default, signing out of Jellyfin ends only the *Jellyfin* session. The session at your identity provider stays live, so clicking "Sign in with …" walks straight back in with no prompt — the user has not really signed out of anything.
+
+**Enable:** Sign-in Methods → your provider → **End the provider session on sign-out**. Off by default.
+
+Optionally set a **return URL** to come back to after the provider's sign-out screen. Leave it empty unless you have registered that exact URL as a `post_logout_redirect_uri` on the provider — most providers reject the whole sign-out request when it carries an unregistered one.
+
+**Requirements and limits**
+
+- The provider must publish an `end_session_endpoint` in its discovery document. **Keycloak (>= 18) and Authentik do. Google does not** — with a Google provider the toggle has no effect and sign-out behaves exactly as before. That is intended graceful degradation, not a bug.
+- Only browser sign-ins participate. The native-app webview flow (#64) keeps the standard local sign-out.
+- Every failure path — provider unreachable, no `end_session_endpoint`, provider since disabled — lands on the normal Jellyfin login page rather than an error. Someone who clicked *Sign out* should never end up looking at a stack trace.
+- No `id_token_hint` is sent. The plugin does not retain an id_token past verification, and storing one purely to hint a logout would mean holding a credential-shaped artifact at rest for the life of every SSO session. RP-Initiated Logout 1.0 makes it RECOMMENDED rather than REQUIRED, and accepts `client_id` with `post_logout_redirect_uri` instead.
+
+---
+
 ## Role-based library access (#65)
 
 Map each IdP group/role to the libraries it grants. On sign-in, a user's enabled libraries become the **union** of all libraries granted by their matched roles, and "Enable all libraries" is turned off.
