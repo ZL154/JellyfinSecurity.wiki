@@ -155,6 +155,14 @@ Two v2.5.21 changes are worth knowing about:
 
 **If the error mentions the signing algorithm**, the provider is signing with HMAC (`HS256`) rather than a key pair — in Authentik that means the provider has no **Signing Key** selected. Pick an RSA certificate there. The plugin accepts the standard asymmetric OIDC algorithms (RS256/384/512, ES256/384/512, PS256/384/512) and deliberately refuses HMAC and `none` (that allowlist closes the RS256→HS256 algorithm-confusion attack, so it isn't configurable).
 
+**If the error names `RSA-OAEP-256`** (or another `RSA-OAEP*`, `*KW`, `dir`, or `ECDH-ES*` algorithm), it's the opposite problem, and the "algorithm not accepted" wording is misleading: those are *token-encryption* algorithms, not signing ones. Your provider is **encrypting** the ID token (returning a JWE) instead of only signing it, and the plugin verifies a *signed* token rather than decrypting one. In Authentik this happens when the provider's **Encryption Key** is set:
+
+- **Applications → Providers →** your provider **→ Edit → Advanced protocol settings**.
+- Keep the **Signing Key** (an RS256 certificate).
+- Set the **Encryption Key** to blank / `---------`, then save and sign in again.
+
+Creating or importing a new key pair won't help — the issue is that ID-token encryption is turned on at all, not which key is used. (Encrypting the ID token to a key only the provider holds also means no OIDC client could ever decrypt it; the exchange is already protected by TLS and the token is validated server-side, so signing alone is the norm.) *This case reports as the generic "Only RS\*/ES\*/PS\* are accepted" on v2.6.0 and earlier; a later release names it explicitly ([Discussion #188](https://github.com/ZL154/JellyfinSecurity/discussions/188)).*
+
 If you changed or rotated the signing key and sign-in still fails, restart Jellyfin so the JWKS cache picks up the new key. See Authentik's [certificate management](https://docs.goauthentik.io/sys-mgmt/certificates/) and [OAuth2/OIDC provider](https://docs.goauthentik.io/add-secure-apps/providers/oauth2/) documentation.
 
 ---
