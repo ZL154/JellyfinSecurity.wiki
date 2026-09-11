@@ -1,6 +1,6 @@
 # Installation
 
-> **Requires Jellyfin 10.11+** (10.11.9 or newer recommended). The plugin depends on the auth-provider APIs introduced in 10.11. On 10.10.x or older it **will not appear in the Catalogue** — Jellyfin silently hides plugins whose `targetAbi` is newer than the server. Check your version under **Dashboard → About** and upgrade if needed.
+> **Requires Jellyfin 10.11+** (10.11.9 or newer recommended), and **Jellyfin 12 is supported as of v2.6.0** via a separate .NET 10 build the catalogue installs automatically (see [Jellyfin 12](#jellyfin-12) below). The plugin depends on the auth-provider APIs introduced in 10.11. On 10.10.x or older it **will not appear in the Catalogue** — Jellyfin silently hides plugins whose `targetAbi` is newer than the server. Check your version under **Dashboard → About** and upgrade if needed.
 
 ---
 
@@ -16,6 +16,23 @@
 5. Restart Jellyfin.
 
 Upgrades are in-place — every persisted record (TOTP, passkeys, OIDC links, trusted browsers, paired devices, audit history) carries over.
+
+---
+
+## Jellyfin 12
+
+Jellyfin 12 moved to .NET 10, and a plugin compiled against 10.11 (.NET 9) will not load there. As of **v2.6.0** the plugin ships two builds from one source, both published in the same catalogue entry:
+
+| Jellyfin | Build | `targetAbi` |
+|---|---|---|
+| 10.11.x | .NET 9 | `10.11.0.0` |
+| 12.x | .NET 10 | `12.0.0.0` |
+
+The catalogue installs the build that matches your server's version automatically — there is nothing to choose, and an existing install auto-updates to the right one. Upgrading a 10.11 server to 12 later switches it to the .NET 10 build on the next update.
+
+If you install manually from [Releases](https://github.com/ZL154/JellyfinSecurity/releases), pick the matching zip: **`…v2.6.0.0-jf12.zip`** on Jellyfin 12, and the plain **`…v2.6.0.0.zip`** on Jellyfin 10.11.
+
+On 12 the **Two-Factor Auth** entry lives in the avatar menu (below **Profile**) rather than a side drawer, since 12's default layout has no drawer.
 
 ---
 
