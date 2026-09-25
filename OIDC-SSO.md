@@ -160,3 +160,17 @@ Point the plugin at an IdP on a private network (Tailscale, WireGuard, LAN-only 
 - **Granularity:** per-provider. A public Google and a private Authentik coexist — Google keeps the strict guard, Authentik gets the bypass.
 
 > ⚠ **Trade-off:** if a bypassed provider's discovery URL is tampered with, an attacker could pivot the plugin into internal services (cloud metadata at `169.254.169.254`, internal admin APIs, the Docker socket). Only enable for IdPs you intentionally host on private networks where the network boundary *is* the security boundary.
+
+## Sign in on a TV / keyboard-less device (v2.6.2)
+
+A smart TV usually can't open a browser and has no keyboard, so the normal "open the sign-in link" and "copy the link" ways out of the OIDC prompt are dead ends there. The sign-in prompt now also shows a **QR code** of the authorize URL: scan it with your phone, finish the consent there, and the TV (which keeps polling) is signed in. This is a device flow, so the QR is a convenience on top of a flow that already works; a client that ignores it behaves exactly as before.
+
+- **Optional "remember this device":** turn on **Pair device on second-screen approval** (Settings, off by default) and a device that completed sign-in this way is remembered in that user's paired devices. It only waives 2FA on later logins if you have **also** enabled the bare-device-id bypass, so it feeds an existing opt-in path rather than creating a new one, and the paired device is visible and revocable in the admin **Pairings** / **Trusted Devices** view.
+
+## Public base URL (v2.6.2)
+
+The links the plugin hands to someone else — the OIDC `redirect_uri` an IdP has registered, the pairing QR a phone scans, the password-reset email link — are derived from the incoming request. That is correct behind a reverse proxy (the forwarded headers carry the public name), but wrong for a client that reaches Jellyfin directly on the LAN: a TV connects to `192.168.x.y`, no proxy is in the path, and the link comes out pointing at that private address, which the IdP rejects and a phone off-network can't open.
+
+- **Setting:** **Public base URL** (plugin Settings). Set it to how the outside world reaches Jellyfin, e.g. `https://jellyfin.example.com` or `https://host/jellyfin`.
+- **Empty by default:** with nothing set, the plugin falls back to Jellyfin's own **published server URI** (Dashboard → Networking) if you've set one, and otherwise keeps the previous request-derived behaviour. So most setups that already publish a domain need no new configuration.
+- **Safety:** the value comes only from this admin setting (or Jellyfin's config), never from a request header, so a client can't poison it. A malformed value is refused rather than reflected into a redirect.

@@ -39,13 +39,23 @@ Set:
 ```
 Restart Jellyfin. All 2FA enforcement turns off and users can log in normally.
 
+**Uninstalling or disabling the plugin (v2.6.3+):** accounts that a passkey, app password, or OIDC had moved onto the plugin's sign-in provider are automatically **handed back** to Jellyfin's own provider when you uninstall or disable the plugin from the dashboard, and reclaimed on the next start if you re-enable it. So a normal uninstall/disable no longer locks those accounts out.
+
+**If the plugin cannot load at all** (its folder was deleted, or a build won't load), no plugin code can run to hand accounts back, so a locked-out account needs one of these:
+
+- **Re-enable + restart** — set `"status": "Active"` in the plugin's `meta.json` (or re-enable it in the dashboard) and restart; on start it moves the accounts back.
+- **Save the user's profile page** — Dashboard → Users → the account → **Save**. With only Jellyfin's default provider present, the page sends `Default` as the Authentication Provider, moving the account off the missing one.
+- **Directly, with Jellyfin stopped** — set the user's `AuthenticationProviderId` back to `Jellyfin.Server.Implementations.Users.DefaultAuthenticationProvider` in the Jellyfin database (`jellyfin.db`, `Users` table) with a `sqlite3` update, then start Jellyfin.
+
 ---
 
 ## Behind SWAG / fail2ban: other services go offline after a 2FA login
 
-**Symptoms:** Jellyfin works on the LAN; external access fails with `ERR_CONNECTION_REFUSED`; **other apps behind the same proxy also break**; brief recovery every ~10–15 min, then it fails again.
+> **Fixed at the source in v2.4.12 — on a current build you should not hit this.** Requests blocked pending 2FA now return **403**, not 401, and SWAG's default `nginx-unauthorized` jail only counts 401s, so a normal 2FA login no longer trips a ban ([issue #36](https://github.com/ZL154/JellyfinSecurity/issues/36)). The tuning below is only for builds older than v2.4.12, or a **custom** jail that also bans on 403.
 
-**Why:** when 2FA enforcement is on, a single legitimate login produces ~15 HTTP 401s in a few seconds (the plugin 401s every post-login API call until 2FA completes). SWAG's default `nginx-unauthorized` fail2ban jail bans an IP after **5** 401s in 10 minutes — so one login trips it. What breaks depends on which IP fail2ban sees: Cloudflare's edge IP (all external traffic dies), the Docker bridge gateway (inter-container traffic dies), or the real client IP (only that user locked out).
+**Symptoms (on builds older than v2.4.12):** Jellyfin works on the LAN; external access fails with `ERR_CONNECTION_REFUSED`; **other apps behind the same proxy also break**; brief recovery every ~10–15 min, then it fails again.
+
+**Why:** on those older builds, a single legitimate login produced ~15 HTTP 401s in a few seconds (the plugin 401'd every post-login API call until 2FA completed). SWAG's default `nginx-unauthorized` fail2ban jail bans an IP after **5** 401s in 10 minutes — so one login trips it. What breaks depends on which IP fail2ban sees: Cloudflare's edge IP (all external traffic dies), the Docker bridge gateway (inter-container traffic dies), or the real client IP (only that user locked out). Since **v2.4.12** the blocked response is a **403**, which the default jail does not count, so this no longer happens on a current build.
 
 **Fix** — drop into `/config/fail2ban/jail.d/jellyfin.local`:
 ```ini
